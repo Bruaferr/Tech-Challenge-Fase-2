@@ -3,17 +3,17 @@
   <hr style="border: none; border-top: 1px solid #ED145B; width: 100%; margin: 0 auto"/>
 </div>
 
-![/.github/LOGO-FIAP.png](/.github/LOGO-FIAP.png)
+![/.github/Logo-fiap.png](./Github/Logo-fiap.png)
 
-# Tech Challenge - Objetivos da Fase 2
+# Tech Challenge Fase 2
 
-Evoluímos a aplicação Toggle Master, analisada como monolito na Fase 1, para uma arquitetura de microsserviços containerizada, orquestrada em Kubernetes e preparada para escalabilidade em produção.
+Prosseguindo a aplicação "ToggleMaster", examinada como monolito na Fase 1, logo segue para a arquitetura de microsserviços, a orquestração no Kubernetes bem como a escalabilidade em produção.
 
-## Entregáveis da Fase 2
+## Resultados da Fase 2
 
-1. **Vídeo de Demonstração (até 20 minutos):** [Vídeo de Demonstração Tech Challenge Fase 2](https://youtu.be/PQY-z_hbAVU)
+1. **[**Demonstração (vídeo 20 minutos):**](https://youtu.be/teste)
 
-2. **Documentação Separada por Tópicos:**
+2. **Divisão por Tópicos:**
 
 - [Arquitetura de Microsserviços](#arquitetura-de-microsserviços);
 - [Conteinerização](#conteinerização);
@@ -24,45 +24,44 @@ Evoluímos a aplicação Toggle Master, analisada como monolito na Fase 1, para 
 - [Segurança](#segurança);
 - [Dificuldades Encontradas](#dificuldades-encontradas);
 - [Diagrama de Arquitetura](#diagrama-de-arquitetura);
-- [Integrantes do Grupo](#integrantes-do-grupo);
-- [Observações do Vídeo e Decisões de Arquitetura](#observações-do-vídeo-e-decisões-de-arquitetura);
 
-3. **Integrantes do Grupo**:
+3. **Integrantes do Grupo:**
 
-- [Aline Estevo da Silva](https://www.linkedin.com/in/aline-estevo)
-- [Thiago de Melo Macedo](https://www.linkedin.com/in/thiago-melo-macedo)
-- [Jefferson Fernandes de Freitas](#)
-- [Vinicius Jorge de Oliveira](#)
-- [Maurício Magnago Castro Sá](https://www.linkedin.com/in/mcastrosa)
+- [Rodrigo Augusto Hentz Alves](https://www.linkedin.com/)
+- [Bruno de Assis Fernandes](#)
+- [Vinicius Kostriuba](https://www.linkedin.com/)
+- [Matheus Menezes Duarte](#)
+- [Paulo Ricardo Ribeiro dos Santos](https://www.linkedin.com/)
 
 ## Arquitetura de Microsserviços
 
-O sistema foi decomposto em 5 microsserviços:
+A aplicação segregada em 5 microsserviços:
 
 | Serviço | Linguagem | Responsabilidade |
 |---|---|---|
-| `auth-service` | Go | Autenticação e emissão de credenciais |
-| `flags-service` | Python | CRUD e definição de feature flags |
-| `targeting-service` | Python | Regras de segmentação/targeting |
-| `evaluation-service` | Go | Avaliação de flags em tempo de execução |
-| `analytics-service` | Python | Coleta e processamento de métricas de uso |
+| `Análise de Serviços` | Python | Coleta e processamento de métricas de uso |
+| `Autenticação de Serviços` | Go | Autenticação e emissão de credenciais |
+| `Avaliação de Serviços` | Go | Avaliação de flags em tempo de execução |
+| `Segmentação de Serviço` | Python | Regras de segmentação/targeting |
+| `Bandeiras de Serviços` | Python | CRUD e definição de feature flags |
+| 
 
-Cada serviço é implantado de forma independente no cluster EKS `tc-eks` (região `us-east-2`), permitindo deploys e escalabilidade isolados por serviço — resolvendo o acoplamento forte identificado na Fase 1.
+Cada serviço é implantado de forma segregada no cluster **(EKS)**, permitindo deploys e escalabilidade isolados por serviço.
 
 ## Conteinerização
 
-Cada microsserviço possui seu próprio `Dockerfile`, com imagens publicadas em um registro no **ECR (Elastic Container Registry)** da AWS. O fluxo de build e push segue:
+Cada microsserviço possui seu (Dockerfile), com imagens publicadas em um registro no **(ECR)**. Roteiro:
 
 1. Build da imagem local/CI.
 2. Tag da imagem com o repositório do ECR.
 3. Push da imagem para o ECR.
 4. Referência da imagem no manifest Kubernetes do serviço correspondente.
 
-Todas as imagens foram validadas localmente antes do deploy: cada serviço possui seu próprio `docker-compose.yaml` para testes isolados, além de um `docker-compose.yaml` consolidado, que sobe todo o ambiente com um único comando. Os manifestos Kubernetes também foram executados localmente (Kind/Minikube) consumindo as imagens já publicadas no ECR, conforme documentado nos scripts de start do repositório — garantindo paridade entre o ambiente local e o cluster EKS antes de ir para produção.
+As imagens foram validadas local antes mesmo do deploy, o serviço possui seu próprio **(docker-compose.yaml)** para os testes separados, além de um `docker-compose.yaml` consolidado, que starta todo o ambiente com um único comando. Os manifestos Kubernetes também foram executados local **(Kind/Minikube)** consumindo as imagens publicadas no **(ECR)**, conforme documentado nos scripts de start do repositório — permitindo equivalência entre o ambiente local e o cluster **(EKS)** antes de subir para produção.
 
-## Orquestração com Kubernetes / EKS
+## Orquestração de Kubernetes
 
-O cluster EKS `tc-eks` foi provisionado com `eksctl`, considerando as restrições de permissões do ambiente AWS Academy/Vocareum (sem acesso completo ao IAM, de forma similar ao que ocorreu na Fase 1).
+O cluster EKS **tc-eks** foi provido com **eksctl**, considerando as restrições de permissões do ambiente AWS Academy/Vocareum (sem acesso completo ao IAM, de forma similar ao que ocorreu na Fase 1).
 
 Componentes principais no cluster:
 
