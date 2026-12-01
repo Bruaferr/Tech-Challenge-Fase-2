@@ -35,7 +35,7 @@ Prosseguindo a aplicação "ToggleMaster", examinada como monolito na Fase 1, lo
 
 ## Arquitetura de Microsserviços
 
-A aplicação segregada em 5 microsserviços:
+Aplicação segregada em 5 microsserviços:
 
 | Serviço | Linguagem | Responsabilidade |
 |---|---|---|
@@ -43,9 +43,13 @@ A aplicação segregada em 5 microsserviços:
 | `Autenticação de Serviços` | Go | Autenticação e emissão de credenciais |
 | `Avaliação de Serviços` | Go | Avaliação de flags em tempo de execução |
 | `Segmentação de Serviço` | Python | Regras de segmentação/targeting |
+<<<<<<< HEAD
+| `Bandeiras de Serviços` | Python | Crud e definição de feature flags |
+=======
 | `Bandeiras de Serviços` | Python | CRUD e definição de feature flags |
+>>>>>>> 7dc38b031c4700b7b28a006f9eb3dd00b2e1c6d0
 
-Cada serviço é implantado de forma segregada no cluster **(EKS)**, permitindo deploys e escalabilidade isolados por serviço.
+Cada serviço foi implantado de forma segregada no cluster **(EKS)**, permitindo deploys e escalabilidade isolada.
 
 ## Conteinerização
 
@@ -56,25 +60,25 @@ Cada microsserviço possui seu (Dockerfile), com imagens publicadas em um regist
 3. Push da imagem para o ECR.
 4. Referência da imagem no manifest Kubernetes do serviço correspondente.
 
-As imagens foram validadas local antes mesmo do deploy, o serviço possui seu próprio **(docker-compose.yaml)** para os testes separados, além de um `docker-compose.yaml` consolidado, que starta todo o ambiente com um único comando. Os manifestos Kubernetes também foram executados local **(Kind/Minikube)** consumindo as imagens publicadas no **(ECR)**, conforme documentado nos scripts de start do repositório — permitindo equivalência entre o ambiente local e o cluster **(EKS)** antes de subir para produção.
+As imagens foram validadas local antes mesmo do deploy, o serviço possui seu próprio **(docker-compose.yaml)** para os testes separados, além de um **docker-compose.yaml** consolidado, que starta todo o ambiente com um único comando. Os manifestos Kubernetes também foram executados local **(Kind/Minikube)** consumindo as imagens publicadas no **(ECR)**, conforme documentado nos scripts de start do repositório — permitindo equivalência entre o ambiente local e o cluster **(EKS)** antes de subir para produção.
 
 ## Orquestração de Kubernetes
 
-O cluster EKS **tc-eks** foi provido com **eksctl**, considerando as restrições de permissões do ambiente AWS Academy/Vocareum (sem acesso completo ao IAM, de forma similar ao que ocorreu na Fase 1).
+O cluster EKS **tc-eks** foi provido com **eksctl**, considerando as restrições de permissões do ambiente **(Academy/Vocareum)**. Observação: sem acesso completo ao IAM.
 
 Componentes principais no cluster:
 
-- **Deployments e Services** para cada um dos 5 microsserviços.
-- **NGINX Ingress Controller** como ponto único de entrada.
+- **Deployments e Services** Um dos 5 microsserviços.
+- **NGINX Ingress Controller** ponto único de entrada.
 - Integração com o **ECR** para pull das imagens, com tags imutáveis e versionamento seguindo o padrão [Semantic Versioning](https://semver.org).
 
 ## Persistência de Dados
 
-O propósito de cada escolha:
+- **RDS PostgreSQL**: usado pelos serviços com dados relacionais, transacionais e garantias de consistência **auth-service**, **flags-service** e **targeting-service**. São dados com relacionamento entre entidades (usuários, flags, regras de segmentação) e que exigem integridade referencial e transações ACID. Seguindo o princípio de **database-per-service**, cada serviço possui sua própria instância RDS, evitando acoplamento pelo banco de dados — um dos pontos negativos identificados no monolito da Fase 1 (Fator IV).
 
-- **RDS PostgreSQL**: usado pelos serviços com dados relacionais, transacionais e com fortes garantias de consistência — `auth-service`, `flags-service` e `targeting-service`. São dados com relacionamento entre entidades (usuários, flags, regras de segmentação) e que exigem integridade referencial e transações ACID. Seguindo o princípio de *database-per-service*, cada serviço possui sua própria instância RDS, evitando acoplamento pelo banco de dados — um dos pontos negativos identificados no monolito da Fase 1 (Fator IV).
-- **ElastiCache Serverless (Redis)**: usado como camada de cache e para dados de curtíssima duração (ex.: resultado de avaliação de flags, contadores), onde a prioridade é latência baixíssima em vez de durabilidade. Conexão via TLS (`rediss://`), com acesso restrito por Security Group apenas ao cluster EKS.
-- **DynamoDB**: usado pelo `analytics-service` para armazenar eventos de uso e métricas. Esse tipo de dado tem alto volume de escrita, padrão de acesso simples (chave-valor / por partição) e não exige schema rígido nem joins — características em que o DynamoDB escala horizontalmente de forma nativa e sustenta picos de escrita sem o overhead de um banco relacional. Isso também permite que o `analytics-service` escale via KEDA sem gerar contenção em um banco relacional compartilhado.
+- **Redis**: usado como camada de cache e para dados de menor duração: resultado de avaliação de flags, contadores, onde a prioridade é latência baixa em vez de durabilidade. Conexão via TLS **rediss**, com acesso restrito por Security Group apenas ao cluster EKS.
+
+- **DynamoDB**: usado pelo **analytics-service** para armazenar eventos de uso e métricas. Esse tipo de dado tem alto volume de escrita, padrão de acesso simples (chave-valor / por partição) e não exige schema rígido nem joins — características em que o DynamoDB escala horizontal de forma nativa e sustenta picos de escrita sem o overhead de um banco relacional. Isso permite que o **analytics-service** escale via KEDA sem gerar contenção em um banco relacional compartilhado.
 
 ## Balanceamento de Carga
 
@@ -82,65 +86,26 @@ O **NGINX Ingress Controller** atua como reverse proxy e load balancer, distribu
 
 ## Escalabilidade Automática
 
-Implementamos autoscaling orientado a eventos com **KEDA**, escalando o `analytics-service` com base na profundidade de uma fila **SQS**. A autenticação entre os pods e a AWS é feita via **IRSA (IAM Roles for Service Accounts)**, evitando credenciais estáticas nos containers.
+Implementamos autoscaling orientado a eventos com **KEDA**, escalando o **analytics-service** com base na profundidade de uma fila **SQS**. A autenticação entre os pods e a AWS é feita via **IRSA (IAM Roles for Service Accounts)**, evitando credenciais estáticas nos containers.
 
 ## Segurança
 
 - Regras de **Security Group** restringindo o acesso ao Redis e ao RDS apenas ao cluster EKS.
-- Uso de **IRSA** para autenticação do `analytics-service` com a fila SQS e com o DynamoDB, sem chaves de acesso fixas.
+- Uso de **IRSA** para autenticação do **analytics-service** com a fila SQS e com o DynamoDB, sem chaves de acesso fixas.
 
 ## Dificuldades Encontradas
 
-- **Controle de custo:** para evitar consumo desnecessário de recursos AWS durante o desenvolvimento, adotamos a estratégia de provisionar todas as dependências, validar a integração e rodar os primeiros testes consumindo `localhost`, subindo os recursos gerenciados na nuvem apenas quando o fluxo já estava estável.
+- **Controle de custo:** para evitar consumo desnecessário de recursos AWS durante o desenvolvimento, adotamos a estratégia de provisionar todas as dependências, validar a integração e rodar os primeiros testes consumindo **localhost**, subindo os recursos gerenciados na nuvem apenas quando o fluxo já estava estável.
+
 - **Dependências não utilizadas:** identificamos bibliotecas declaradas nos projetos que não eram efetivamente usadas em nenhum ponto do código, e removemos para reduzir a superfície de imagem e o tempo de build.
+
 - **Bibliotecas depreciadas ou inexistentes:** algumas dependências listadas estavam depreciadas ou não existiam mais nos registros públicos, exigindo substituição por alternativas mantidas.
+
 - **Ausência de migrations:** os scripts de banco de dados originais não utilizavam controle de migrations. Criamos as classes de migration necessárias para versionar e aplicar as alterações de schema de forma reprodutível em cada instância RDS.
 
 ## Diagrama de Arquitetura
 
-
 ![Diagrama de Arquitetura Fase 2](/.github/toggle-master-arquitetura-distribuida.svg
 )
 
-## Observações do Vídeo e Decisões de Arquitetura
-
-> ⚠️ **Atenção:** este bloco reforça, por escrito, alguns pontos comentados no vídeo, para que fiquem registrados também na documentação.
-
-**Sobre a afirmação de que o KEDA é "superior":**
-No vídeo, quando dizemos que o KEDA é superior, a comparação é especificamente em relação a um HPA tradicional baseado em CPU/memória, e no contexto do `analytics-service`. O KEDA escala os pods com base no tamanho da fila SQS — ou seja, na demanda real de processamento — e não em métricas indiretas de uso de máquina. Isso permite zerar as réplicas quando a fila está vazia e escalar rapidamente quando o volume de eventos aumenta, otimizando o uso de recursos (e, por consequência, o custo) sem sacrificar a capacidade de resposta em picos de carga.
-
-**Defesa da escolha de um único Ingress:**
-Optamos por um único NGINX Ingress Controller como porta de entrada para todos os microsserviços, em vez de um Ingress por serviço.
-
-*Pontos positivos:*
-- **Menor custo de infraestrutura:** um único Load Balancer (ALB/NLB) provisionado, em vez de um por serviço.
-- **Ponto único de observabilidade:** logs, métricas e health checks de borda centralizados, facilitando troubleshooting.
-- **Gestão simplificada de TLS/certificados:** um único lugar para configurar certificado e políticas de segurança de borda (rate limiting, headers, etc.), aplicado de forma consistente a todos os serviços.
-- **Roteamento centralizado:** regras de path/host ficam em um único recurso, facilitando versionamento e auditoria das rotas expostas publicamente.
-
-*Trade-offs:*
-- **Ponto único de falha:** se o Ingress Controller cair, todos os serviços ficam inacessíveis externamente ao mesmo tempo — mitigado rodando múltiplas réplicas do controller.
-- **Acoplamento de configuração:** uma mudança malfeita nas regras de roteamento de um serviço pode, em tese, impactar a disponibilidade de rotas de outro serviço, exigindo cuidado (e idealmente CI/validação) nas alterações do manifesto de Ingress.
-- **Escalabilidade do próprio Ingress:** como ele concentra todo o tráfego de entrada, precisa ser dimensionado (réplicas/HPA) para não virar gargalo, diferente de um cenário com Ingress dedicado por serviço, onde o tráfego de borda já nasce naturalmente particionado.
-
-Para o estágio atual do projeto, avaliamos que os ganhos de custo, simplicidade operacional e observabilidade centralizada superam esses trade-offs, principalmente por já mitigarmos o ponto único de falha com múltiplas réplicas do controller.
-
-*Estratégia de mitigação — múltiplas réplicas do controller:*
-
-O recurso `Ingress` versionado em [`fase-2/ingress.yaml`](./ingress.yaml) apenas declara as regras de roteamento; quem efetivamente processa o tráfego é o **NGINX Ingress Controller**, instalado no cluster via Helm chart (`ingress-nginx`), e não como manifesto cru neste repositório. Os valores de Helm usados para configurá-lo estão versionados em [`fase-2/ingress-nginx-values.yaml`](./ingress-nginx-values.yaml) e cobrem:
-
-- **`replicaCount: 2`**: baseline de duas réplicas do controller, eliminando o ponto único de falha a nível de pod.
-- **`autoscaling` (2 a 5 réplicas, 70% CPU)**: garante capacidade extra em picos de tráfego, evitando que o Ingress vire gargalo mesmo concentrando toda a entrada do cluster.
-- **`podAntiAffinity` + `topologySpreadConstraints`**: distribui as réplicas em nodes e AZs diferentes, para que a perda de um node (ou de uma AZ inteira) não derrube todas as réplicas do controller ao mesmo tempo.
-- **`podDisruptionBudget` (`minAvailable: 1`)**: garante que operações de manutenção do cluster (ex.: rotação de nodes, upgrades) não removam todas as réplicas simultaneamente.
-
-Aplicação:
-
-```bash
-helm upgrade --install ingress-nginx ingress-nginx/ingress-nginx \
-  -n ingress-nginx --create-namespace \
-  -f fase-2/ingress-nginx-values.yaml
-```
-
-Com isso, o principal risco do "Ingress único" (ponto único de falha) fica mitigado sem abrir mão dos ganhos de custo e simplicidade operacional da abordagem centralizada.
-
+## Observações
