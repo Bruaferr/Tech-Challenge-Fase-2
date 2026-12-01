@@ -102,8 +102,7 @@ Implementamos autoscaling orientado a eventos com **KEDA**, escalando o **analyt
 
 ## Diagrama de Arquitetura
 
-![Diagrama de Arquitetura Fase 2](/.github/toggle-master-arquitetura-distribuida.svg
-)
+![Diagrama de Arquitetura Fase 2](/.Togglemaster - Arquitetura de Microsserviços na AWS (EKS).png)
 
 ## Observações
 
