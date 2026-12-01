@@ -7,7 +7,7 @@
 
 # Tech Challenge Fase 2
 
-Prosseguindo a aplicação "ToggleMaster", examinada como monolito na Fase 1, logo segue para a arquitetura de microsserviços, a orquestração no Kubernetes bem como a escalabilidade em produção.
+Prosseguindo a aplicação "ToggleMaster", examinada como monolito na Fase 1, logo segue para a arquitetura de microsserviços, orquestração no Kubernetes e escalabilidade em produção.
 
 ## Resultados da Fase 2
 
