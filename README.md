@@ -11,7 +11,7 @@ Prosseguindo a aplicação "ToggleMaster", examinada como monolito na Fase 1, lo
 
 ## Resultados da Fase 2
 
-1. **[**Demonstração (vídeo 20 minutos):**](https://youtu.be/teste)
+1. [**Demonstração (vídeo 20 minutos):**](https://youtu.be/teste)
 
 2. **Divisão por Tópicos:**
 
