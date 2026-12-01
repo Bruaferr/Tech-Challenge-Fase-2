@@ -44,7 +44,6 @@ A aplicação segregada em 5 microsserviços:
 | `Avaliação de Serviços` | Go | Avaliação de flags em tempo de execução |
 | `Segmentação de Serviço` | Python | Regras de segmentação/targeting |
 | `Bandeiras de Serviços` | Python | CRUD e definição de feature flags |
-| 
 
 Cada serviço é implantado de forma segregada no cluster **(EKS)**, permitindo deploys e escalabilidade isolados por serviço.
 
