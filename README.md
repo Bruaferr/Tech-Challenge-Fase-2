@@ -43,11 +43,8 @@ Aplicação segregada em 5 microsserviços:
 | `Autenticação de Serviços` | Go | Autenticação e emissão de credenciais |
 | `Avaliação de Serviços` | Go | Avaliação de flags em tempo de execução |
 | `Segmentação de Serviço` | Python | Regras de segmentação/targeting |
-<<<<<<< HEAD
 | `Bandeiras de Serviços` | Python | Crud e definição de feature flags |
-=======
 | `Bandeiras de Serviços` | Python | CRUD e definição de feature flags |
->>>>>>> 7dc38b031c4700b7b28a006f9eb3dd00b2e1c6d0
 
 Cada serviço foi implantado de forma segregada no cluster **(EKS)**, permitindo deploys e escalabilidade isolada.
 
@@ -109,3 +106,6 @@ Implementamos autoscaling orientado a eventos com **KEDA**, escalando o **analyt
 )
 
 ## Observações
+
+bla bla bla bla
+
