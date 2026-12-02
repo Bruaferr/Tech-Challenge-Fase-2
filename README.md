@@ -102,7 +102,7 @@ Implementamos autoscaling orientado a eventos com **KEDA**, escalando o **analyt
 
 ## Diagrama de Arquitetura
 
-![Diagrama de Arquitetura Fase 2](./Diagrama.png)
+![Diagrama de Arquitetura Fase 2](./Github/Diagrama.png)
 
 ## Observações
 
