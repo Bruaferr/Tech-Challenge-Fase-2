@@ -102,7 +102,7 @@ Implementamos autoscaling orientado a eventos com **KEDA**, escalando o **analyt
 
 ## Diagrama de Arquitetura
 
-![Diagrama de Arquitetura Fase 2](/.Togglemaster - Arquitetura de Microsserviços na AWS (EKS).png)
+![Diagrama de Arquitetura Fase 2](./Github/Logo-fiap.png)
 
 ## Observações
 
