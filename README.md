@@ -67,7 +67,7 @@ Componentes principais no cluster:
 
 - **Deployments e Services** Um dos 5 microsserviços.
 - **NGINX Ingress Controller** ponto único de entrada.
-- Integração com o **ECR** para pull das imagens, com tags imutáveis e versionamento seguindo o padrão [Semantic Versioning](https://semver.org).
+- Integração com o **ECR** para pull das imagens, com tags imutáveis e versionamento.
 
 ## Persistência de Dados
 
