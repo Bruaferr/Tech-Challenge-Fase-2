@@ -24,44 +24,44 @@ Prosseguindo a aplicação "ToggleMaster", examinada como monolito na Fase 1, lo
 - [Segurança](#segurança);
 - [Dificuldades Encontradas](#dificuldades-encontradas);
 - [Diagrama de Arquitetura](#diagrama-de-arquitetura);
+- [Observações](#Observações);
 
 3. **Integrantes do Grupo:**
 
-- [Rodrigo Augusto Hentz Alves](https://www.linkedin.com/)
+- [Rodrigo Augusto Hentz Alves](https://www.linkedin.com/in/rodrigohentz)
 - [Bruno de Assis Fernandes](#)
-- [Vinicius Kostriuba](https://www.linkedin.com/)
+- [Vinicius Kostriuba](https://www.linkedin.com/in/viniciuskostriuba)
 - [Matheus Menezes Duarte](#)
-- [Paulo Ricardo Ribeiro dos Santos](https://www.linkedin.com/)
+- [Paulo Ricardo Ribeiro dos Santos](https://www.linkedin.com/in/paulo-ricardoribeiro8)
 
 ## Arquitetura de Microsserviços
 
-Aplicação segregada em 5 microsserviços:
+Aplicação segregada em 5 Microsserviços:
 
 | Serviço | Linguagem | Responsabilidade |
 |---|---|---|
-| `Análise de Serviços` | Python | Coleta e processamento de métricas de uso |
 | `Autenticação de Serviços` | Go | Autenticação e emissão de credenciais |
-| `Avaliação de Serviços` | Go | Avaliação de flags em tempo de execução |
-| `Segmentação de Serviço` | Python | Regras de segmentação/targeting |
 | `Bandeiras de Serviços` | Python | Crud e definição de feature flags |
-| `Bandeiras de Serviços` | Python | CRUD e definição de feature flags |
+| `Segmentação de Serviço` | Python | Regras de segmentação/targeting |
+| `Avaliação de Serviços` | Go | Avaliação de flags em tempo de execução |
+| `Análise de Serviços` | Python | Coleta e processamento de métricas de uso |
 
 Cada serviço foi implantado de forma segregada no cluster **(EKS)**, permitindo deploys e escalabilidade isolada.
 
 ## Conteinerização
 
-Cada microsserviço possui seu (Dockerfile), com imagens publicadas em um registro no **(ECR)**. Roteiro:
+Cada microsserviço "deve possuir" seu **(dockerfile)** com imagens publicadas em um registro no **(ECR)**. Segue o roteiro:
 
 1. Build da imagem local/CI.
 2. Tag da imagem com o repositório do ECR.
 3. Push da imagem para o ECR.
 4. Referência da imagem no manifest Kubernetes do serviço correspondente.
 
-As imagens foram validadas local antes mesmo do deploy, o serviço possui seu próprio **(docker-compose.yaml)** para os testes separados, além de um **docker-compose.yaml** consolidado, que starta todo o ambiente com um único comando. Os manifestos Kubernetes também foram executados local **(Kind/Minikube)** consumindo as imagens publicadas no **(ECR)**, conforme documentado nos scripts de start do repositório — permitindo equivalência entre o ambiente local e o cluster **(EKS)** antes de subir para produção.
+As imagens "precisam ser" validadas local antes mesmo do deploy, o serviço "deve" possuir seu próprio **(docker-compose.yaml)** para os testes separados, além de um **docker-compose.yaml** consolidado, que starta todo o ambiente com um único comando. Os manifestos Kubernetes também "precisam ser" executados local **(Kind/Minikube)**, consumindo as imagens publicadas no **(ECR)**, conforme documentado nos scripts de start do repositório — permitindo equivalência entre o ambiente local e o cluster **(EKS)** antes de subir para produção.
 
 ## Orquestração de Kubernetes
 
-O cluster EKS **tc-eks** foi provido com **eksctl**, considerando as restrições de permissões do ambiente **(Academy/Vocareum)**. Observação: sem acesso completo ao IAM.
+O cluster EKS **tc-eks** "deve ser" provido com **eksctl**, considerando as restrições de permissões do ambiente **(Academy/Vocareum)**. Observação: sem acesso completo ao IAM.
 
 Componentes principais no cluster:
 
@@ -71,40 +71,38 @@ Componentes principais no cluster:
 
 ## Persistência de Dados
 
-- **RDS PostgreSQL**: usado pelos serviços com dados relacionais, transacionais e garantias de consistência **auth-service**, **flags-service** e **targeting-service**. São dados com relacionamento entre entidades (usuários, flags, regras de segmentação) e que exigem integridade referencial e transações ACID. Seguindo o princípio de **database-per-service**, cada serviço possui sua própria instância RDS, evitando acoplamento pelo banco de dados — um dos pontos negativos identificados no monolito da Fase 1 (Fator IV).
+- **RDS PostgreSQL**: "que será" usado pelos serviços "de" dados relacionais, transacionais "para" garantir a consistência **Autenticação-serviço**, **Avaliação de Serviços** e **Segmentação de Serviço**. São dados com relacionamento entre entidades (usuários, flags, regras de segmentação) e que "exigirão" integridade referencial e transações ACID. Seguindo o princípio de **database-per-service**, cada serviço "deverá possuir" sua própria instância RDS, evitando acoplamento pelo banco de dados — um dos pontos negativos identificados no monolito da Fase 1.
 
-- **Redis**: usado como camada de cache e para dados de menor duração: resultado de avaliação de flags, contadores, onde a prioridade é latência baixa em vez de durabilidade. Conexão via TLS **rediss**, com acesso restrito por Security Group apenas ao cluster EKS.
+- **Redis**: "deve ser" usado como camada de cache e para dados de menor duração: resultado de avaliação de flags, contadores, onde a prioridade é latência baixa em vez de durabilidade. Conexão via TLS **rediss**, com acesso restrito por Security Group apenas ao cluster EKS.
 
-- **DynamoDB**: usado pelo **analytics-service** para armazenar eventos de uso e métricas. Esse tipo de dado tem alto volume de escrita, padrão de acesso simples (chave-valor / por partição) e não exige schema rígido nem joins — características em que o DynamoDB escala horizontal de forma nativa e sustenta picos de escrita sem o overhead de um banco relacional. Isso permite que o **analytics-service** escale via KEDA sem gerar contenção em um banco relacional compartilhado.
+- **DynamoDB**: "deve ser" usado pelo **análise de serviço** para armazenar eventos de uso e métricas. Esse tipo de dado tem alto volume de escrita, padrão de acesso simples (chave-valor / por partição) e não exige schema rígido nem joins — características em que o DynamoDB escala horizontal de forma nativa e sustenta picos de escrita sem o overhead de um banco relacional. Isso "permitirá" que o **análise de serviço** escale via KEDA sem gerar contenção em um banco relacional compartilhado.
 
 ## Balanceamento de Carga
 
-O **NGINX Ingress Controller** atua como reverse proxy e load balancer, distribuindo o tráfego entre os pods de cada serviço com base nos endpoints saudáveis. O self-healing (reinício e recriação de pods) é responsabilidade do Kubernetes (kubelet + liveness/readiness probes); o Ingress realiza o failover de roteamento, direcionando o tráfego para longe de pods não prontos ou indisponíveis.
+O **NGINX Ingress Controller** "atuará" como reverse proxy e load balancer, distribuindo o tráfego entre os pods de cada serviço com base nos endpoints saudáveis. O self-healing (reinício e recriação de pods) é responsabilidade do Kubernetes (kubelet + liveness/readiness probes); o Ingress "realizará" o failover de roteamento, direcionando o tráfego para longe de pods não prontos ou indisponíveis.
 
 ## Escalabilidade Automática
 
-Implementamos autoscaling orientado a eventos com **KEDA**, escalando o **analytics-service** com base na profundidade de uma fila **SQS**. A autenticação entre os pods e a AWS é feita via **IRSA (IAM Roles for Service Accounts)**, evitando credenciais estáticas nos containers.
+"Implementando" autoscaling orientado a eventos com **KEDA**, escalando o **análise de serviço** com base na profundidade de uma fila **SQS**. A autenticação entre os pods e a AWS "será" feita via **IRSA (IAM Roles for Service Accounts)**, "evitando" credenciais estáticas nos containers.
 
 ## Segurança
 
-- Regras de **Security Group** restringindo o acesso ao Redis e ao RDS apenas ao cluster EKS.
-- Uso de **IRSA** para autenticação do **analytics-service** com a fila SQS e com o DynamoDB, sem chaves de acesso fixas.
+- Regras de **Groupo de egurança** "restringirá" o acesso ao redis e ao RDS apenas ao cluster EKS.
+- Uso de **IRSA** para autenticação do **análise de serviço** com a fila SQS e com o DynamoDB, sem chaves de acesso fixas.
 
-## Dificuldades Encontradas
+## Dificuldades
 
-- **Controle de custo:** para evitar consumo desnecessário de recursos AWS durante o desenvolvimento, adotamos a estratégia de provisionar todas as dependências, validar a integração e rodar os primeiros testes consumindo **localhost**, subindo os recursos gerenciados na nuvem apenas quando o fluxo já estava estável.
+- **Controle de custo:** Evitar consumo desnecessário de recursos AWS durante a fase da implantação/teste, exemplo, aumento de disco e memória, logo "deve-se" adotar provisionamento as dependências e integração para reduzir custo operacional.
 
-- **Dependências não utilizadas:** identificamos bibliotecas declaradas nos projetos que não eram efetivamente usadas em nenhum ponto do código, e removemos para reduzir a superfície de imagem e o tempo de build.
+- **Recursos não consumidos:** Remover objetos ou bibliotecas não usadas nas fases do projeto.
 
-- **Bibliotecas depreciadas ou inexistentes:** algumas dependências listadas estavam depreciadas ou não existiam mais nos registros públicos, exigindo substituição por alternativas mantidas.
-
-- **Ausência de migrations:** os scripts de banco de dados originais não utilizavam controle de migrations. Criamos as classes de migration necessárias para versionar e aplicar as alterações de schema de forma reprodutível em cada instância RDS.
-
+- **Controle de migração:** Versionar e aplicar as alterações de schema "dbo" de forma reprodutível em cada instância RDS, já que não foi utilizado o controle durante a execução dos scripts original.
+  
 ## Diagrama de Arquitetura
 
 ![Diagrama de Arquitetura Fase 2](./Github/Diagrama.png)
 
 ## Observações
 
-bla bla bla bla
+bla bla bla bla se houver..
 
