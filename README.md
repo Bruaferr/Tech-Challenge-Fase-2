@@ -22,7 +22,7 @@ Prosseguindo a aplicação "ToggleMaster", examinada como monolito na Fase 1, lo
 - [Balanceamento de Carga](#balanceamento-de-carga);
 - [Escalabilidade Automática](#escalabilidade-automática);
 - [Segurança](#segurança);
-- [Dificuldades](#dificuldades);
+- [Dificuldades](#Dificuldades);
 - [Diagrama de Arquitetura](#diagrama-de-arquitetura);
 - [Observações](#Observações);
 
