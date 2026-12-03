@@ -42,7 +42,7 @@ Aplicação segregada em 5 Microsserviços:
 |---|---|---|
 | `Autenticação de Serviços` | Go | Autenticação e emissão de credenciais |
 | `Bandeiras de Serviços` | Python | Crud e definição de feature flags |
-| `Segmentação de Serviço` | Python | Regras de segmentação/segmentação |
+| `Segmentação de Serviço` | Python | Regras de segmentação |
 | `Avaliação de Serviços` | Go | Avaliação de flags em tempo de execução |
 | `Análise de Serviços` | Python | Coleta e processamento de métricas de uso |
 
